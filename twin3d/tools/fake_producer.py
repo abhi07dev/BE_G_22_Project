@@ -36,13 +36,16 @@ def main():
             p["x"], p["y"] = nx, ny
             c = nearest_cam(nx, ny, a.cams)
             per_cam[c].append({"tid": gid, "gid": gid, "x": round(nx, 2), "y": round(ny, 2), "conf": 0.8})
-        for i, objs in per_cam.items():
-            msg = {"v": 1, "cam": f"cam{i+1:02d}", "ts": t0, "frame": frame, "objs": objs}
-            r.xadd(f"tracks:cam{i+1:02d}", {"d": json.dumps(msg)}, maxlen=5000, approximate=True)
-        if t0 - last_hb > 5:
-            for i in range(a.cams):
-                r.xadd("camstatus", {"d": json.dumps({"cam": f"cam{i+1:02d}", "state": "online", "fps": a.hz, "ts": t0})}, maxlen=500)
-            last_hb = t0
+        try:
+            for i, objs in per_cam.items():
+                msg = {"v": 1, "cam": f"cam{i+1:02d}", "ts": t0, "frame": frame, "objs": objs}
+                r.xadd(f"tracks:cam{i+1:02d}", {"d": json.dumps(msg)}, maxlen=5000, approximate=True)
+            if t0 - last_hb > 5:
+                for i in range(a.cams):
+                    r.xadd("camstatus", {"d": json.dumps({"cam": f"cam{i+1:02d}", "state": "online", "fps": a.hz, "ts": t0})}, maxlen=500)
+                last_hb = t0
+        except Exception:
+            time.sleep(1)
         frame += 1
         time.sleep(max(0.0, dt - (time.time() - t0)))
 

@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Model weights
+*.pt
+*.engine
+*.onnx
+
+# Environment & local secrets
+.env
+.env.local
+
+# Frontend builds & dependencies
+node_modules/
+dist/
+.DS_Store

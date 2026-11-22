@@ -87,9 +87,10 @@ class Grabber(threading.Thread):
 
     def run(self):
         backoff = 1
+        source = int(self.url) if str(self.url).isdigit() else self.url
         while self.alive:
             print(f"[Camera Grabber] Connecting to stream: {self.url} ...")
-            cap = cv2.VideoCapture(self.url)
+            cap = cv2.VideoCapture(source)
             if not cap.isOpened():
                 print(f"[Camera Grabber] Cannot open stream at {self.url}. Retrying in {backoff}s...")
                 self.connected = False
@@ -188,7 +189,10 @@ def main():
         if frame is None:
             if t0 - last_hb > 5:
                 status = "online" if grab.connected else "offline"
-                r.xadd("camstatus", {"d": json.dumps({"cam": a.cam, "state": status, "fps": 0, "ts": t0})}, maxlen=500)
+                try:
+                    r.xadd("camstatus", {"d": json.dumps({"cam": a.cam, "state": status, "fps": 0, "ts": t0})}, maxlen=500)
+                except Exception:
+                    pass
                 last_hb = t0
             time.sleep(0.05)
             continue
@@ -232,18 +236,28 @@ def main():
                     "bbox": [int(v) for v in b]
                 })
 
-        r.xadd(
-            f"tracks:{a.cam}",
-            {"d": json.dumps({"v": 1, "cam": a.cam, "ts": cap_ts, "frame": frame_no, "objs": objs})},
-            maxlen=5000,
-            approximate=True
-        )
+        if len(ema) > 1000:
+            active_ids = set(ids)
+            ema = {k: v for k, v in ema.items() if k in active_ids}
+
+        try:
+            r.xadd(
+                f"tracks:{a.cam}",
+                {"d": json.dumps({"v": 1, "cam": a.cam, "ts": cap_ts, "frame": frame_no, "objs": objs})},
+                maxlen=5000,
+                approximate=True
+            )
+        except Exception as e:
+            pass
         frame_no += 1
         n_fps += 1
         if t0 - t_fps >= 5:
             fps_meas, n_fps, t_fps = n_fps / (t0 - t_fps), 0, t0
         if t0 - last_hb > 5:
-            r.xadd("camstatus", {"d": json.dumps({"cam": a.cam, "state": "online", "fps": round(fps_meas, 1), "ts": t0})}, maxlen=500)
+            try:
+                r.xadd("camstatus", {"d": json.dumps({"cam": a.cam, "state": "online", "fps": round(fps_meas, 1), "ts": t0})}, maxlen=500)
+            except Exception:
+                pass
             last_hb = t0
 
         time.sleep(max(0.0, 1 / a.fps - (time.time() - t0)))
