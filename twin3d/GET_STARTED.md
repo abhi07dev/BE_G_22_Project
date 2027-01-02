@@ -3,6 +3,7 @@
 ## 🎓 Choose Your Path
 
 ### **Path 1: Laptop Camera (Easiest)**
+
 ```powershell
 # 1. Start detection
 python -m cv.cv_service.worker_multi_floor --cam cam01 --url 0 --calib calib/cam01.json --redis redis://localhost:6379/0 --floor F1 --fps 5
@@ -18,6 +19,7 @@ curl http://localhost:8000/api/health
 ```
 
 ### **Path 2: IP Camera (After Getting RTSP URL)**
+
 ```powershell
 # 1. Get RTSP URL from phone: IP Webcam → Start Server → view URL
 # 2. Update .env: CAM01_URL=rtsp://192.168.1.50:8080/h264_stream
@@ -27,6 +29,7 @@ curl http://localhost:8000/api/health
 ```
 
 ### **Path 3: Docker Demo (No Camera)**
+
 ```powershell
 cd twin3d
 docker compose --profile demo up -d --build
@@ -39,6 +42,7 @@ docker compose --profile demo up -d --build
 ## 🚀 3 Steps to Running
 
 ### **Step 1: Environment**
+
 ```powershell
 # Ensure Python packages
 python -c "import cv2, ultralytics, redis; print('OK')"
@@ -51,11 +55,13 @@ ls calib/cam01.json  # Should exist
 ```
 
 ### **Step 2: Choose Camera**
+
 - **Laptop:** `--url 0` (built-in webcam)
 - **IP Camera:** `--url rtsp://IP:PORT/STREAM` (from phone app)
 - **Docker:** No setup needed (demo mode)
 
 ### **Step 3: Run & Verify**
+
 ```powershell
 # Start worker (one terminal)
 python -m cv.cv_service.worker_multi_floor --cam cam01 --url 0 --calib calib/cam01.json --redis redis://localhost:6379/0 --floor F1 --fps 5
@@ -75,7 +81,7 @@ curl http://localhost:8000/api/health
 ## 📋 Quick Commands Card
 
 | Action | Command |
-|--------|---------|
+| -------- | --------- |
 | Start worker (laptop) | `python -m cv.cv_service.worker_multi_floor --cam cam01 --url 0 --calib calib/cam01.json --redis redis://localhost:6379/0 --floor F1 --fps 5` |
 | Start worker (IP cam) | `python -m cv.cv_service.worker_multi_floor --cam cam01 --url rtsp://YOUR_IP:PORT/STREAM --calib calib/cam01.json --redis redis://localhost:6379/0 --floor F1 --fps 5` |
 | Start API | `cd twin3d && uvicorn backend.app.main_multi_floor:app --port 8000` |
@@ -112,27 +118,33 @@ Frontend (3D digital twin, if available)
 ## 🆘 Having Problems?
 
 **1. No people detected?**
+
 - Lower confidence: try `--conf 0.30`
 - Check lighting in room
 - Re-calibrate camera
 
 **2. Redis connection error?**
+
 - Start Redis: `redis-server --daemonize yes`
 - Or use Docker: `docker run -d -p 6379:6379 redis:7`
 
 **3. Camera not opening?**
+
 - Laptop: Try `--url 1` instead of `0`
 - IP Camera: Verify RTSP URL with VLC: `vlc --open-url rtsp://IP:PORT/STREAM`
 
 **4. Wrong floor counts?**
+
 - Re-calibrate: `python -m cv.cv_service.calibrate --image frame.jpg --world "0,0;40,0;40,25;0,25" --out calib/cam01.json`
 - Check floor dimensions match your setup
 
 **5. Zone alerts not working?**
+
 - Check zone polygons in `data/floor_F1.json`
 - Ensure people actually enter the zone polygons
 
 **6. FPS too low?**
+
 - Reduce: `--fps 3` instead of `--fps 5`
 - Or reduce image size: `--imgsz 416`
 
@@ -141,7 +153,7 @@ Frontend (3D digital twin, if available)
 ## 📁 Key File Locations
 
 | File | Purpose |
-|------|---------|
+| ------ | --------- |
 | `twin3d/cv/cv_service/worker_multi_floor.py` | Main detection worker |
 | `twin3d/backend/app/main_multi_floor.py` | API backend |
 | `twin3d/.env` | Configuration (CAM01_URL, etc.) |
@@ -164,3 +176,5 @@ Frontend (3D digital twin, if available)
 
 *Get Started guide for BE_Project_main/twin3d 3-floor person detection system*
 *Last updated: November 2026*
+
+cd twin3d; ..\.venv\Scripts\python.exe tools/fake_producer.py --people 100 --cams 4 --hz 10 --redis redis://127.0.0.1:6380/0

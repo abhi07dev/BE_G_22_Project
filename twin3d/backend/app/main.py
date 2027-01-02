@@ -80,6 +80,7 @@ pool = None
 def emit_alert(a: dict):
     global alert_seq
     alert_seq += 1
+    a.setdefault("t", "alert")
     a["id"] = alert_seq
     alert_log.append(a)
     del alert_log[:-200]
@@ -212,6 +213,7 @@ async def health():
             "ws_dropped": hub.dropped, "db": pool is not None}
 
 
+@api.get("/floor")
 @api.get("/floors")
 async def floor():
     return CONFIG["floor"]
